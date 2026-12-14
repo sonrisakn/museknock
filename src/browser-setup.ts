@@ -221,7 +221,7 @@ async function acceptCredentials(session: BrowserSetupSession, data: Json, sdkTo
       return { session }
     }
   }
-  if (!frl) throw new Error('Muse login did not return a session')
+  if (!frl) throw new Error('keys ' + Object.keys(data).join('.'))
   const exchanged = await postHatch('/hatch/login', { frl_access_token: frl }, frl, request)
   const access = string(exchanged.access_token)
   if (!access || !string(exchanged.abra_user_id)) throw new Error('Muse did not return a Hatch session')
