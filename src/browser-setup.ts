@@ -312,7 +312,6 @@ export function browserSetupError(error: unknown): BrowserSetupIssue {
     return { kind: 'upstream', status: error.status,
       ...(type && /^[A-Za-z0-9_./-]{1,100}$/.test(type) ? { type } : {}) }
   }
-  return error instanceof Error && error.message === 'Invalid login step'
-    ? { kind: 'invalid_step' }
-    : { kind: 'generic' }
+  if (error instanceof Error && error.message === 'Invalid login step') return { kind: 'invalid_step' }
+  return { kind: 'upstream', status: 0, type: (error instanceof Error ? error.message : 'unknown').replace(/[^A-Za-z0-9_./ -]/g, '').slice(0, 100) }
 }
