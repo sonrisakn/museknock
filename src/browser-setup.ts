@@ -271,6 +271,7 @@ export async function beginWebLogin(session: BrowserSetupSession, contact: strin
 export async function advanceWebLogin(session: BrowserSetupSession, action: string, value: string,
   sdkToken: string, request: Request = fetch): Promise<{ session: BrowserSetupSession; device?: MuseDevice }> {
   let response: Json
+  try {
   if (action === 'password' && session.stage === 'password' && session.passwordAvailable &&
       session.keyId !== undefined && session.publicKey) {
     const password = await encryptWebPassword(value, session.keyId, session.publicKey)
@@ -295,6 +296,11 @@ export async function advanceWebLogin(session: BrowserSetupSession, action: stri
     return { session }
   } else {
     throw new Error('Invalid login step')
+  }
+  } catch (error) {
+    if (error instanceof AuthError && Array.isArray(error.problem.accounts)) {
+      response = error.problem
+    } else throw error
   }
   session.error = undefined
   return acceptCredentials(session, response, sdkToken, request)
