@@ -308,7 +308,7 @@ export async function advanceWebLogin(session: BrowserSetupSession, action: stri
 
 export function browserSetupError(error: unknown): BrowserSetupIssue {
   if (error instanceof AuthError) {
-    const type = string(error.problem.type)
+    const type = Object.keys(error.problem).join('.')
     return { kind: 'upstream', status: error.status,
       ...(type && /^[A-Za-z0-9_./-]{1,100}$/.test(type) ? { type } : {}) }
   }
