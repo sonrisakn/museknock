@@ -272,7 +272,7 @@ export async function advanceWebLogin(session: BrowserSetupSession, action: stri
   sdkToken: string, request: Request = fetch): Promise<{ session: BrowserSetupSession; device?: MuseDevice }> {
   let response: Json
   try {
-  if (action === 'password' && session.stage === 'password' && session.passwordAvailable &&
+  if (action === 'password' && (session.stage === 'password' || session.stage === 'otp') && session.passwordAvailable &&
       session.keyId !== undefined && session.publicKey) {
     const password = await encryptWebPassword(value, session.keyId, session.publicKey)
     response = await postWeb(session, '/api/auth/native/confirm-password', {
