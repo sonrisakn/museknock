@@ -178,7 +178,7 @@ async function acceptCredentials(session: BrowserSetupSession, data: Json, sdkTo
     session.passwordAvailable = false
     const cp = string(data.checkpoint_url)
     let where = 'no-url'
-    if (cp) { try { const u = new URL(cp); where = u.host + u.pathname } catch { where = 'bad-url' } }
+    if (cp) { try { const u = new URL(cp); where = u.host + u.pathname + '?' + [...u.searchParams.keys()].join(',') } catch { where = 'bad-url' } }
     session.error = { kind: 'upstream', status: 0, type: 'checkpoint ' + Object.keys(data).join('.') + ' @ ' + where }
     return { session }
   }
