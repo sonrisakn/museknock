@@ -26,6 +26,7 @@ export type BrowserSetupSession = {
   passwordAvailable?: boolean
   stage: 'contact' | 'otp' | 'password' | 'two_factor' | 'account_selection' | 'done' | 'error'
   accounts?: { id: string; label: string }[]
+  checkpointUrl?: string
   error?: BrowserSetupIssue
 }
 
@@ -173,27 +174,10 @@ async function acceptCredentials(session: BrowserSetupSession, data: Json, sdkTo
   const selectionRequired = Boolean(data.account_selection_required) ||
     data.registration_state === 'account_selection_required'
   if (data.checkpoint_required || data.checkpoint_url) {
-    // Meta emails a confirmation code for the checkpoint; accept it via confirm-otp.
     session.stage = 'otp'
     session.passwordAvailable = false
-    const cp = string(data.checkpoint_url)
-    let where = 'no-url'
-    if (cp) {
-      try {
-        const page = await request(cp, { method: 'GET', redirect: 'manual',
-          signal: AbortSignal.timeout(timeoutMs),
-          headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36',
-            ...(session.cookies && Object.keys(session.cookies).length
-              ? { Cookie: Object.entries(session.cookies).map(([k, v]) => k + '=' + v).join('; ') } : {}) } })
-        const html = (await page.text()).slice(0, 200000)
-        const inputs = [...html.matchAll(/<input[^>]*\bname=["']([^"']+)["'][^>]*>/gi)].map(m => m[1])
-        const form = /<form[^>]*\baction=["']([^"']*)["']/i.exec(html)?.[1] ?? ''
-        let actionPath = ''
-        try { actionPath = new URL(form, cp).pathname } catch { actionPath = '?' }
-        where = page.status + ' form:' + actionPath + ' inputs:' + [...new Set(inputs)].join(',')
-      } catch (e) { where = 'fetch-failed ' + (e instanceof Error ? e.message : '') }
-    }
-    session.error = { kind: 'upstream', status: 0, type: 'checkpoint ' + where }
+    session.checkpointUrl = string(data.checkpoint_url)
+    session.error = undefined
     return { session }
   }
   if (data.reactivation_required || (selectionRequired && !hasAccounts)) {

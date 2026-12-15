@@ -114,8 +114,8 @@ export class Inbox extends DurableObject<MuseBindings> {
   }
 
   private browserView(session: BrowserSetupSession): BrowserSetupView {
-    const { stage, error, notice, passwordAvailable, methods, selectedMethod, accounts, nodeId, expiresAt } = session
-    return { stage, error, notice, passwordAvailable, methods, selectedMethod, accounts, nodeId, expiresAt }
+    const { stage, error, notice, passwordAvailable, methods, selectedMethod, accounts, nodeId, expiresAt, checkpointUrl } = session
+    return { stage, error, notice, passwordAvailable, methods, selectedMethod, accounts, nodeId, expiresAt, checkpointUrl }
   }
 
   private async browserHash(value: string) {

@@ -1,7 +1,7 @@
 import type { BrowserSetupIssue, BrowserSetupSession } from './browser-setup.ts'
 
 export type BrowserSetupView = Pick<BrowserSetupSession,
-  'stage' | 'error' | 'notice' | 'passwordAvailable' | 'methods' | 'selectedMethod' | 'accounts' | 'nodeId' | 'expiresAt'>
+  'stage' | 'error' | 'notice' | 'passwordAvailable' | 'methods' | 'selectedMethod' | 'accounts' | 'nodeId' | 'expiresAt' | 'checkpointUrl'>
 export type SetupLanguage = 'en' | 'ja' | 'zh-CN'
 
 const copy = {
@@ -143,7 +143,8 @@ export function browserSetupPage(view: BrowserSetupView, initial = false, lang: 
   if (view.stage === 'contact') {
     content = `<form method="post" action="${target}"><label for="contact">${t.contactLabel}<input id="contact" name="contact" autocomplete="username" required maxlength="256"></label><label for="region">${t.regionLabel}<input id="region" name="region" value="JP" maxlength="2" pattern="[A-Za-z]{2}" autocapitalize="characters"></label><button type="submit">${t.contactButton}</button></form>`
   } else if (view.stage === 'otp' || view.stage === 'password') {
-    if (view.stage === 'otp') content += `<form method="post" action="${target}"><input type="hidden" name="action" value="otp"><label for="otp">${t.codeLabel}<input id="otp" name="code" inputmode="numeric" autocomplete="one-time-code" required maxlength="32"></label><button type="submit">${t.codeButton}</button></form>`
+    if (view.stage === 'otp' && view.checkpointUrl) content += `<p class="hint">Meta の公式ページで確認コードを入力してください。完了したら、このページに戻らず新しいリンクでやり直してください。</p><p><a href="${escape(view.checkpointUrl)}" style="display:block;text-align:center;padding:14px;border-radius:999px;background:#4b93ff;color:#fff;text-decoration:none;font-weight:500">Meta の確認ページを開く</a></p>`
+    else if (view.stage === 'otp') content += `<form method="post" action="${target}"><input type="hidden" name="action" value="otp"><label for="otp">${t.codeLabel}<input id="otp" name="code" inputmode="numeric" autocomplete="one-time-code" required maxlength="32"></label><button type="submit">${t.codeButton}</button></form>`
     if (view.passwordAvailable) content += `<form method="post" action="${target}"><input type="hidden" name="action" value="password"><label for="password">${t.passwordLabel}<input id="password" name="password" type="password" autocomplete="current-password" required maxlength="1024"></label><button type="submit">${t.passwordButton}</button></form>`
   } else if (view.stage === 'account_selection') {
     content = `<p class="hint">${t.accountHint}</p>` + (view.accounts ?? []).map(account =>
