@@ -308,9 +308,12 @@ export async function advanceWebLogin(session: BrowserSetupSession, action: stri
 
 export function browserSetupError(error: unknown): BrowserSetupIssue {
   if (error instanceof AuthError) {
-    const type = Object.keys(error.problem).join('.')
+    const keys = Object.keys(error.problem).join('.')
+    const detail = [error.problem.display_detail, error.problem.detail, error.problem.title]
+      .find(v => typeof v === 'string' && v.trim()) as string | undefined
+    const type = (keys + (detail ? ' | ' + detail.trim() : '')).slice(0, 200)
     return { kind: 'upstream', status: error.status,
-      ...(type && /^[A-Za-z0-9_./-]{1,100}$/.test(type) ? { type } : {}) }
+      ...(type ? { type } : {}) }
   }
   if (error instanceof Error && error.message === 'Invalid login step') return { kind: 'invalid_step' }
   return { kind: 'upstream', status: 0, type: (error instanceof Error ? error.message : 'unknown').replace(/[^A-Za-z0-9_./ -]/g, '').slice(0, 100) }
