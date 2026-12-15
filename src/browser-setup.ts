@@ -173,7 +173,9 @@ async function acceptCredentials(session: BrowserSetupSession, data: Json, sdkTo
   const hasAccounts = Array.isArray(data.accounts) && data.accounts.length > 0
   const selectionRequired = Boolean(data.account_selection_required) ||
     data.registration_state === 'account_selection_required'
-  if (data.checkpoint_required || data.checkpoint_url) {
+  const earlyMeta = data.auth_meta_session ? object(data.auth_meta_session) : null
+  const earlyFrl = earlyMeta && string(earlyMeta.frl_access_token)
+  if (!earlyFrl && (data.checkpoint_required || data.checkpoint_url)) {
     session.stage = 'otp'
     session.passwordAvailable = false
     session.checkpointUrl = string(data.checkpoint_url)
