@@ -176,7 +176,10 @@ async function acceptCredentials(session: BrowserSetupSession, data: Json, sdkTo
     // Meta emails a confirmation code for the checkpoint; accept it via confirm-otp.
     session.stage = 'otp'
     session.passwordAvailable = false
-    session.error = undefined
+    const cp = string(data.checkpoint_url)
+    let where = 'no-url'
+    if (cp) { try { const u = new URL(cp); where = u.host + u.pathname } catch { where = 'bad-url' } }
+    session.error = { kind: 'upstream', status: 0, type: 'checkpoint ' + Object.keys(data).join('.') + ' @ ' + where }
     return { session }
   }
   if (data.reactivation_required || (selectionRequired && !hasAccounts)) {
